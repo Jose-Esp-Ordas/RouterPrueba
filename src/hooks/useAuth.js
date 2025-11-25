@@ -1,8 +1,6 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from "../../firebase/config"
-
-const AuthContext = createContext({ user: null })
 
 export const Auth = () => {
   const [user, setUser] = useState(null)
@@ -11,7 +9,7 @@ export const Auth = () => {
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
-    const unsubscribe =onAuthStateChanged(auth, (currentUser) => {
+    const unsubscribe =onAuthStateChanged(auth, async (currentUser) => {
       if (currentUser) {
         // Usuario ha iniciado sesión
         const userDoc = await getDoc(doc(db, "users", currentUser.uid))
@@ -38,7 +36,8 @@ export const Auth = () => {
         email: email,
         createdAt: new Date()
       });
-      setUserRole(role)
+      const userDoc = await getDoc(doc(db, "users", userCredential.user.uid))
+      setUserRole(userDoc.data().role)
       setLoading(false)
 
     } catch (error) {
@@ -51,8 +50,9 @@ export const Auth = () => {
     try {
       setLoading(true)
       const userCredential = await signInWithEmailAndPassword(auth, email, password)
+      const userDoc = await getDoc(doc(db, "users", userCredential.user.uid))
       setLoading(false)
-      setUserRole(userCredential.user.role)
+      setUserRole(userDoc.data().role)
     } catch (error) {
       setError(error.message)
       setUserRole(null)
@@ -70,15 +70,5 @@ export const Auth = () => {
     }
   }
 
-  return (
-    <AuthContext.Provider value={{ user }}>
-      {children}
-    </AuthContext.Provider>
-  )
+  return { user, userRole, error, loading, register, login, logout }
 }
-
-export const useAuth = () => {
-  return useContext(AuthContext)
-}
-
-export default Auth
