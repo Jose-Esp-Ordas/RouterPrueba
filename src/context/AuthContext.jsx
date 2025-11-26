@@ -1,20 +1,19 @@
 import { createContext, useContext } from "react";
 import { useAuth } from "../hooks/useAuth";
 
-const authContext = createContext(null);
+const AuthContext = createContext(null);
 
 export const useAuthContext = () => {
-    const authContext = useContext(authContext);
-    if (!authContext) {
+    const context = useContext(AuthContext);
+    if (!context) {
         throw new Error("useAuthContext must be used within an AuthProvider");
     }
-    return authContext;
-    
+    return context;
 };
 
 export const AuthProvider = ({ children }) => {
     const auth = useAuth();
     return (
-        <authContext.Provider value={auth}>{children}</authContext.Provider>
+        <AuthContext.Provider value={auth}>{children}</AuthContext.Provider>
     );
-} 
+};

@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react'
 import { onAuthStateChanged } from 'firebase/auth'
-import { auth } from "../../firebase/config"
+import { auth } from "../firebase/firebase"
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'firebase/auth'
+import { db } from '../firebase/firebase'
+import { doc, getDoc, setDoc } from 'firebase/firestore'
 
-export const Auth = () => {
+export const useAuth = () => {
   const [user, setUser] = useState(null)
   const [userRole, setUserRole] = useState(null)
   const [error, setError] = useState("")
@@ -27,7 +30,7 @@ export const Auth = () => {
     return () => unsubscribe()
   }, [])
 
-  const register = async (email, password, role="user") => {
+  const Register = async (email, password, role="user") => {
     try {
       setLoading(true)
       const  userCredential  = await createUserWithEmailAndPassword(auth, email, password);
@@ -39,10 +42,11 @@ export const Auth = () => {
       const userDoc = await getDoc(doc(db, "users", userCredential.user.uid))
       setUserRole(userDoc.data().role)
       setLoading(false)
-
+      return { success: true, user: userCredential.user }
     } catch (error) {
       setError(error.message)
       setLoading(false)
+      return { success: false, error: error.message}
     }
   }
 
@@ -52,11 +56,13 @@ export const Auth = () => {
       const userCredential = await signInWithEmailAndPassword(auth, email, password)
       const userDoc = await getDoc(doc(db, "users", userCredential.user.uid))
       setLoading(false)
-      setUserRole(userDoc.data().role)
+      if (userDoc.exists()) setUserRole(userDoc.data().role)
+        return { success: true, user: userCredential.user }
     } catch (error) {
       setError(error.message)
       setUserRole(null)
       setLoading(false)
+      return { success: false, error: error.message }
     }
   }
 
@@ -70,5 +76,5 @@ export const Auth = () => {
     }
   }
 
-  return { user, userRole, error, loading, register, login, logout }
+  return { user, userRole, error, loading, Register, login, logout }
 }

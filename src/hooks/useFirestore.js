@@ -9,7 +9,7 @@ import {
     doc,
     orderBy,
 } from "firebase/firestore";
-import { db } from "../config/firebase";
+import { db } from "../firebase/firebase";
 
 // @param {string} collectionName - Nombre de la colección de Firestore
 export const useFirestore = (collectionName) => {
@@ -79,6 +79,7 @@ export const useFirestore = (collectionName) => {
             return { success: false, error: err.message };
         }
     };
+
 
     return { documents, loading, error, addDocument, deleteDocument, updateDocument };
     
